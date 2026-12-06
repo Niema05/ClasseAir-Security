@@ -1,0 +1,14 @@
+{
+  "enseignant": {
+    "role": "teacher",
+    "password_hash": "CHANGER_MOI"
+  },
+  "qualite": {
+    "role": "quality",
+    "password_hash": "CHANGER_MOI"
+  },
+  "administrateur": {
+    "role": "admin",
+    "password_hash": "CHANGER_MOI"
+  }
+}

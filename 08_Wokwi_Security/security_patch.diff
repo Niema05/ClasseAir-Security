@@ -1,0 +1,126 @@
+--- a/06_Wokwi_DHT/sketch.ino
++++ b/07_Wokwi_Security/sketch_securite.ino
+@@ -4,7 +4,13 @@
+ #include <string.h>
+ #include <Wire.h>
+ #include <LiquidCrystal_I2C.h>
++#include <esp_task_wdt.h>
++#include <esp_idf_version.h>
+ 
++#ifndef SECURITY_DETECT_FROZEN_DHT
++#define SECURITY_DETECT_FROZEN_DHT 0
++#endif
++
+ // ClasseAir+ V3 : LCD 20x4, voyants et messages lisibles.
+ // Estimation locale et classement pedagogique : pas encore de ML ni MQTT.
+ // CO2 et temperature interieure sont synthetiques.
+@@ -25,9 +31,15 @@
+ constexpr uint32_t DHT_MAX_AGE_MS = 10000;
+ uint32_t lastDhtAttempt = 0, lastDhtSuccess = 0;
+ bool haveDhtReading = false;
++bool initializationComplete = false;
++bool watchdogReady = false;
+ uint8_t dhtFailures = 0;
+ double externalHumidity = NAN;
+ char dhtStatus[24] = "INITIALISATION";
++#if SECURITY_DETECT_FROZEN_DHT
++double previousFrozenTemperature = NAN, previousFrozenHumidity = NAN;
++uint8_t identicalDhtReadings = 0;
++#endif
+ constexpr double OUTSIDE_PPM = 450.0;
+ constexpr double INITIAL_PPM = 1500.0;
+ constexpr double TARGET_PPM = 800.0;
+@@ -268,7 +280,8 @@
+       snprintf(line,sizeof line,"CO2 prevu:%4.0fppm",predicted); screenLine(3,line);
+     }
+   }
+-  digitalWrite(PIN_RED, !sensorsOK || co2>HIGH_PPM);
++  // SECURITE: ne pas confondre l'initialisation avec un défaut capteur.
++  digitalWrite(PIN_RED, initializationComplete && (!sensorsOK || co2>HIGH_PPM));
+   digitalWrite(PIN_GREEN, sensorsOK && co2<=TARGET_PPM);
+   digitalWrite(PIN_AMBER, sensorsOK && co2>TARGET_PPM && co2<=HIGH_PPM);
+ }
+@@ -285,18 +298,65 @@
+   float humidity=dht.readHumidity(); // meme trame, mise en cache par la bibliotheque
+   bool valid = isfinite(temperature) && isfinite(humidity)
+     && temperature>=-40 && temperature<=80 && humidity>=0 && humidity<=100;
++#if SECURITY_DETECT_FROZEN_DHT
++  // SECURITE: sous Wokwi une valeur constante est normale si le curseur ne bouge pas.
++  if (valid) {
++    if (temperature==previousFrozenTemperature && humidity==previousFrozenHumidity) {
++      if (identicalDhtReadings<255) ++identicalDhtReadings;
++    } else {
++      previousFrozenTemperature=temperature;
++      previousFrozenHumidity=humidity;
++      identicalDhtReadings=1;
++    }
++    if (identicalDhtReadings>=5) valid=false;
++  }
++#endif
++  initializationComplete=true;
+   snprintf(dhtStatus,sizeof dhtStatus,"%s",valid ? "OK" : "LECTURE INVALIDE");
+   if (valid) {
++#if SECURITY_DETECT_FROZEN_DHT
++    previousFrozenTemperature=temperature;
++    previousFrozenHumidity=humidity;
++#endif
+     outsideTemperature=temperature;
+     externalHumidity=humidity;
+     lastDhtSuccess=millis(); haveDhtReading=true; dhtFailures=0;
+   } else {
+     if (dhtFailures<255) ++dhtFailures;
++    // SECURITE: rendre TIMEOUT atteignable après un défaut persistant.
++    if (dhtFailures>=3 || (haveDhtReading
++        && uint32_t(now-lastDhtSuccess)>DHT_MAX_AGE_MS))
++      snprintf(dhtStatus,sizeof dhtStatus,"TIMEOUT");
+     Serial.printf("[DHT22 GPIO%u] %s | T brute=%.2f | H brute=%.2f | echecs=%u\n",
+       PIN_DHT,dhtStatus,temperature,humidity,dhtFailures);
+   }
+ }
+ 
++void setupSecurityWatchdog() {
++  // SECURITE: le timeout laisse une marge au loop non bloquant et déclenche un reset.
++#if ESP_IDF_VERSION_MAJOR >= 5
++  esp_task_wdt_config_t config = {};
++  config.timeout_ms=8000;
++  config.idle_core_mask=0;
++  config.trigger_panic=true;
++  esp_err_t result=esp_task_wdt_init(&config);
++  if (result==ESP_ERR_INVALID_STATE)
++    result=esp_task_wdt_reconfigure(&config);
++#else
++  esp_err_t result=esp_task_wdt_init(8,true);
++#endif
++  if (result!=ESP_OK) {
++    Serial.printf("SECURITE: watchdog init impossible (%d)\n",result);
++    return;
++  }
++  result=esp_task_wdt_add(NULL);
++  if (result!=ESP_OK) {
++    Serial.printf("SECURITE: abonnement watchdog impossible (%d)\n",result);
++    return;
++  }
++  watchdogReady=true;
++}
++
+ void sample(uint32_t now) {
+   bool validTH=dhtHealthy(now);
+   bool validCO2=isfinite(co2) && co2>=350 && co2<=5000;
+@@ -355,6 +415,7 @@
+ 
+ void setup() {
+   Serial.begin(115200);
++  setupSecurityWatchdog();
+   dht.begin();
+   pinMode(PIN_DHT, INPUT_PULLUP);
+   lastDhtAttempt=millis(); // premier essai apres 2,5 s, sans bloquer
+@@ -444,4 +505,9 @@
+     refreshScreen(now);
+   }
+   delay(1); // laisse le processeur disponible ; aucun delai bloquant de 120 s
++  if (watchdogReady) {
++    esp_err_t result=esp_task_wdt_reset();
++    if (result!=ESP_OK)
++      Serial.printf("SECURITE: alimentation watchdog en echec (%d)\n",result);
++  }
+ }

@@ -1,0 +1,3 @@
+paho-mqtt>=2.0
+streamlit>=1.30
+influxdb-client>=1.40,<2

@@ -1,0 +1,35 @@
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+**/passwords
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.csr
+**/certs/*
+!**/certs/README.md
+
+# Local runtime data
+**/data/
+*.log
+03_Application_Security/users.json
+03_Application_Security/audit.jsonl
+
+# Python and editor artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Operating system artifacts
+.DS_Store

@@ -1,0 +1,498 @@
+{
+  "version": 1,
+  "author": "Equipe ClasseAir+",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 20,
+      "left": 100,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht",
+      "top": -210,
+      "left": 450,
+      "attrs": {
+        "temperature": "30",
+        "humidity": "55"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "start",
+      "top": 320,
+      "left": -430,
+      "attrs": {
+        "color": "green",
+        "label": "Demarrer aeration"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "clim",
+      "top": 320,
+      "left": -250,
+      "attrs": {
+        "color": "blue",
+        "label": "Clim ON/OFF"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "window",
+      "top": 465,
+      "left": -425,
+      "attrs": {
+        "value": "1"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "wide",
+      "top": 465,
+      "left": -245,
+      "attrs": {
+        "value": "1"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led",
+      "top": 90,
+      "left": 440,
+      "attrs": {
+        "color": "blue",
+        "label": "Climatisation"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r",
+      "top": 155,
+      "left": 390,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label1",
+      "top": 430,
+      "left": -470,
+      "attrs": {
+        "text": "Fenetre : gauche ouverte / droite fermee"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label2",
+      "top": 430,
+      "left": -270,
+      "attrs": {
+        "text": "Ouverture : gauche grande / droite entrouverte"
+      }
+    },
+    {
+      "type": "wokwi-lcd2004",
+      "id": "lcd",
+      "top": -250,
+      "left": -480,
+      "attrs": {
+        "pins": "i2c"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "page",
+      "top": 320,
+      "left": -70,
+      "attrs": {
+        "color": "yellow",
+        "label": "PAGE : air / clim / direction"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "group",
+      "top": 465,
+      "left": 430,
+      "attrs": {
+        "value": "438"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "glabel",
+      "top": 555,
+      "left": 375,
+      "attrs": {
+        "text": "GROUPE direction : 0 a 70"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "toplabel",
+      "top": -300,
+      "left": -480,
+      "attrs": {
+        "text": "PROFESSEUR : valeurs, etats et message sur LCD"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "green",
+      "top": -20,
+      "left": -440,
+      "attrs": {
+        "color": "green",
+        "label": "CO2 BAS"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_green",
+      "top": 70,
+      "left": -440,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "orange",
+      "top": -20,
+      "left": -310,
+      "attrs": {
+        "color": "orange",
+        "label": "AERER"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_orange",
+      "top": 70,
+      "left": -310,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "red",
+      "top": -20,
+      "left": -180,
+      "attrs": {
+        "color": "red",
+        "label": "ALERTE"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_red",
+      "top": 70,
+      "left": -180,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "presence",
+      "top": 465,
+      "left": 160,
+      "attrs": {
+        "value": "0"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "plabel",
+      "top": 555,
+      "left": 110,
+      "attrs": {
+        "text": "PRESENCE salle : 0 a 70"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "room",
+      "top": 320,
+      "left": 140,
+      "attrs": {
+        "color": "white",
+        "label": "SALLE : S1 / S2 / S3"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "extlabel",
+      "top": -255,
+      "left": 390,
+      "attrs": {
+        "text": "EXTERIEUR : regler T / humidite"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "clabel",
+      "top": 265,
+      "left": -450,
+      "attrs": {
+        "text": "DEPART : calcul aeration / CLIM : ON-OFF / PAGE : 3 vues / SALLE : scenario"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "model",
+      "top": -120,
+      "left": -450,
+      "attrs": {
+        "text": "CO2 synthetique : effectif + volume + fenetre\nTemperature interieure : exterieur + presence + clim"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "esp:3V3",
+      "dht:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "dht:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:D4",
+      "dht:SDA",
+      "green",
+      []
+    ],
+    [
+      "esp:D32",
+      "start:1.l",
+      "green",
+      []
+    ],
+    [
+      "start:2.l",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:D26",
+      "clim:1.l",
+      "blue",
+      []
+    ],
+    [
+      "clim:2.l",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:D33",
+      "window:2",
+      "orange",
+      []
+    ],
+    [
+      "window:1",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:D27",
+      "wide:2",
+      "purple",
+      []
+    ],
+    [
+      "wide:1",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:D25",
+      "r:1",
+      "blue",
+      []
+    ],
+    [
+      "r:2",
+      "led:A",
+      "blue",
+      []
+    ],
+    [
+      "led:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:D18",
+      "r_green:1",
+      "green",
+      []
+    ],
+    [
+      "r_green:2",
+      "green:A",
+      "green",
+      []
+    ],
+    [
+      "green:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:D19",
+      "r_orange:1",
+      "orange",
+      []
+    ],
+    [
+      "r_orange:2",
+      "orange:A",
+      "orange",
+      []
+    ],
+    [
+      "orange:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:D23",
+      "r_red:1",
+      "red",
+      []
+    ],
+    [
+      "r_red:2",
+      "red:A",
+      "red",
+      []
+    ],
+    [
+      "red:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:VIN",
+      "lcd:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "lcd:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:D21",
+      "lcd:SDA",
+      "green",
+      []
+    ],
+    [
+      "esp:D22",
+      "lcd:SCL",
+      "blue",
+      []
+    ],
+    [
+      "esp:D14",
+      "page:1.l",
+      "yellow",
+      []
+    ],
+    [
+      "page:2.l",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:3V3",
+      "group:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "group:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:D34",
+      "group:SIG",
+      "purple",
+      []
+    ],
+    [
+      "esp:3V3",
+      "presence:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "presence:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:D35",
+      "presence:SIG",
+      "purple",
+      []
+    ],
+    [
+      "esp:D13",
+      "room:1.l",
+      "gray",
+      []
+    ],
+    [
+      "room:2.l",
+      "esp:GND.2",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
